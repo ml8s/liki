@@ -36,7 +36,7 @@ It is not a prompt wrapper around a chatbot. Charts are cast by an astronomical 
 
 The wire protocol is [MCP Streamable HTTP](https://modelcontextprotocol.io/specification/2025-06-18/basic/transports).
 
-> **Endpoint update:** Free Liki uses `https://mcp.tokflux.com/engine/mcp` and `https://mcp.tokflux.com/counsel/mcp`. Paid channel variants use `https://mcp.tokflux.com/mcp`. Legacy `liki.hk/engine/mcp` and `liki.hk/counsel/mcp` paths are retired and do not redirect. If tools are unavailable, run:
+> **Endpoint update:** Free Liki uses `https://liki.tokflux.com/free/mcp`. Paid channel variants use `https://liki.tokflux.com/pro/mcp`. The retired `/mcp`, `/engine/mcp`, and `/counsel/mcp` routes do not return. If tools are unavailable, run:
 >
 > ```bash
 > npx skills add ml8s/liki -y
@@ -48,7 +48,7 @@ The wire protocol is [MCP Streamable HTTP](https://modelcontextprotocol.io/speci
 npx skills add ml8s/liki
 ```
 
-Installing via `npx` requires Node.js; the skill itself has no local Node.js runtime dependency. It talks to the hosted free engine and counsel MCP surfaces — no API keys, no configuration. Paid channel variants use the product MCP endpoint. Prefer no terminal? Charting is free at [liki.hk](https://liki.hk). Update when prompted:
+Installing via `npx` requires Node.js; the skill itself has no local Node.js runtime dependency. It talks to the hosted free Counsel MCP surface — no API keys, no configuration. Paid channel variants use the protected product MCP surface. Prefer no terminal? Charting is free at [liki.hk](https://liki.hk). Update when prompted:
 
 ```bash
 npx skills add ml8s/liki -y

@@ -23,8 +23,8 @@ def test_catalog_declares_four_packages():
 
     free = gen.load_variant("free")
     pro = gen.load_variant("pro")
-    assert set(free["mcpServers"]) == {"engine", "counsel"}
-    assert set(pro["mcpServers"]) == {"liki"}
+    assert set(free["mcpServers"]) == {"counsel"}
+    assert set(pro["mcpServers"]) == {"counsel"}
     assert free["payment"]["enabled"] is False
     assert pro["payment"]["enabled"] is True
 
@@ -36,9 +36,9 @@ def test_workbuddy_pro_manifest_is_generated_without_source_mirror():
     assert files["liki-pro/skills/liki/SKILL.md"]
     assert files["liki-pro/.codebuddy-plugin/plugin.json"]
     mcp = json.loads(files["liki-pro/.mcp.json"])
-    assert set(mcp["mcpServers"]) == {"liki"}
-    assert mcp["mcpServers"]["liki"]["type"] == "http"
-    assert mcp["mcpServers"]["liki"]["x-workbuddy"]["auth"]["type"] == "none"
+    assert set(mcp["mcpServers"]) == {"counsel"}
+    assert mcp["mcpServers"]["counsel"]["type"] == "http"
+    assert mcp["mcpServers"]["counsel"]["x-workbuddy"]["auth"]["type"] == "none"
     pro_text = (
         files["liki-pro/agents/liki-pro.md"].decode()
         + files["liki-pro/skills/liki/SKILL.md"].decode()
@@ -69,7 +69,7 @@ def test_workbuddy_free_manifest_has_no_payment_flow():
     ):
         assert files[required]
     mcp = json.loads(files["liki-free/.mcp.json"])
-    assert set(mcp["mcpServers"]) == {"engine", "counsel"}
+    assert set(mcp["mcpServers"]) == {"counsel"}
     assert all(server["type"] == "http" for server in mcp["mcpServers"].values())
     rendered = files["liki-free/agents/liki-free.md"] + files["liki-free/skills/liki/SKILL.md"]
     assert b"Payment-Needed" not in rendered

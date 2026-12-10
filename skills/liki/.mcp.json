@@ -1,12 +1,8 @@
 {
   "mcpServers": {
-    "engine": {
-      "type": "streamableHttp",
-      "url": "https://mcp.tokflux.com/engine/mcp"
-    },
     "counsel": {
       "type": "streamableHttp",
-      "url": "https://mcp.tokflux.com/counsel/mcp"
+      "url": "https://liki.tokflux.com/free/mcp"
     }
   }
 }

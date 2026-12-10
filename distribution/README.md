@@ -42,8 +42,8 @@ dist/skillhub/liki-free.zip
 dist/skillhub/liki-pro.zip
 ```
 
-`liki-free` 直连 `engine-mcp` 与 `counsel-mcp`。
-`liki-pro` 走 `liki-mcp` 付费网关，并包含 SkillPay 支付处理说明。
+`liki-free` 直连 Counsel MCP `/free/mcp`。
+`liki-pro` 直连 Counsel MCP `/pro/mcp`，并包含 SkillPay 支付处理说明。
 
 ## 校验
 

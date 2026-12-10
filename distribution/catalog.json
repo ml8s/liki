@@ -19,13 +19,9 @@
     "free": {
       "top": "liki-free",
       "mcpServers": {
-        "engine": {
-          "type": "streamableHttp",
-          "url": "https://mcp.tokflux.com/engine/mcp"
-        },
         "counsel": {
           "type": "streamableHttp",
-          "url": "https://mcp.tokflux.com/counsel/mcp"
+          "url": "https://liki.tokflux.com/free/mcp"
         }
       },
       "payment": {
@@ -35,9 +31,9 @@
     "pro": {
       "top": "liki-pro",
       "mcpServers": {
-        "liki": {
+        "counsel": {
           "type": "streamableHttp",
-          "url": "https://mcp.tokflux.com/mcp"
+          "url": "https://liki.tokflux.com/pro/mcp"
         }
       },
       "payment": {
@@ -65,27 +61,11 @@
     "workbuddy": {
       "maxTurns": 40,
       "mcpMeta": {
-        "engine": {
-          "displayName": {"zh": "Liki 排盘引擎", "en": "Liki Chart Engine"},
-          "description": {
-            "zh": "连接后可排八字、紫微、六爻、奇门、黄历与风水盘。",
-            "en": "Connect to cast BaZi, Zi Wei Dou Shu, Liu Yao, Qi Men, Feng Shui and almanac charts."
-          },
-          "auth": {"type": "none"}
-        },
         "counsel": {
-          "displayName": {"zh": "Liki 断语引擎", "en": "Liki Reading Engine"},
+          "displayName": {"zh": "Liki Counsel", "en": "Liki Counsel"},
           "description": {
-            "zh": "连接后可按规则命中带出处的断语、因子与应期。",
-            "en": "Connect to match sourced assertions, factors and timing."
-          },
-          "auth": {"type": "none"}
-        },
-        "liki": {
-          "displayName": {"zh": "Liki 专业版", "en": "Liki Pro"},
-          "description": {
-            "zh": "连接后可使用专业版排盘、断语与依据回溯。",
-            "en": "Connect for pro charting, sourced readings and traceable evidence."
+            "zh": "连接后可使用确定性盘面、断语、起名与占问能力。",
+            "en": "Connect for deterministic chart facts, sourced readings, naming and divination."
           },
           "auth": {"type": "none"}
         }

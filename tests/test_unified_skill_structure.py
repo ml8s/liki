@@ -86,13 +86,9 @@ def test_root_mcp_uses_explicit_free_surface():
     assert not re.search(r"liki-(?:natal|divination|fengshui|naming)", text)
     assert json.loads((SKILL_ROOT / ".mcp.json").read_text(encoding="utf-8")) == {
         "mcpServers": {
-            "engine": {
-                "type": "streamableHttp",
-                "url": "https://mcp.tokflux.com/engine/mcp",
-            },
             "counsel": {
                 "type": "streamableHttp",
-                "url": "https://mcp.tokflux.com/counsel/mcp",
+                "url": "https://liki.tokflux.com/free/mcp",
             },
         }
     }

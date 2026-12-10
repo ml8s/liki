@@ -45,13 +45,21 @@ class ExpertDeploymentTest(unittest.TestCase):
         deployment, _root = self.generate()
         agent = deployment["spec"]["agents"][0]
         allow = agent["tools"]["allow"]
-        self.assertEqual(len(allow["engine"]), 15)
-        self.assertEqual(len(allow["counsel"]), 10)
+        self.assertNotIn("engine", allow)
+        self.assertEqual(set(allow["counsel"]), {
+            "time_now", "city_info", "subject_candidates",
+            "natal_chart", "natal_liupan", "natal_bond",
+            "bazi_yongshen", "natal_query", "natal_liunian_query",
+            "naming_surname", "naming_pick", "naming_character",
+            "naming_compose", "naming_check",
+            "liuyao_qigua", "liuyao_ask", "qimen_ask",
+            "huangli_ask", "fengshui_ask",
+        })
         self.assertNotIn("liki", allow)
-        self.assertIn("liuyao_qigua", allow["engine"])
-        self.assertNotIn("liuyao_chart", allow["engine"])
-        self.assertIn("liuyao_ask", allow["counsel"])
-        self.assertNotIn("liuyao_chart", allow["counsel"])
+        self.assertNotIn("bazi_chart", allow["counsel"])
+        self.assertNotIn("ziwei_chart", allow["counsel"])
+        self.assertNotIn("bazi_liupan", allow["counsel"])
+        self.assertNotIn("ziwei_liupan", allow["counsel"])
 
     def test_expert_binds_the_packaged_skill_root(self):
         deployment, _root = self.generate()

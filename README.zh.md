@@ -32,13 +32,13 @@ Liki Skill 是 Liki 命理面向 AI 助手的分发形态，覆盖八字排盘�
 npx skills add ml8s/liki
 ```
 
-> **端点更新：** 免费 Liki 使用 `https://mcp.tokflux.com/engine/mcp` 和 `https://mcp.tokflux.com/counsel/mcp`。付费渠道变体使用 `https://mcp.tokflux.com/mcp`。旧 `liki.hk/engine/mcp` 和 `liki.hk/counsel/mcp` 已永久退役，不做跳转。工具不可用时执行：
+> **端点更新：** 免费 Liki 使用 `https://liki.tokflux.com/free/mcp`。付费渠道变体使用 `https://liki.tokflux.com/pro/mcp`。旧 `/mcp`、`/engine/mcp` 和 `/counsel/mcp` 已永久退役，不再返回。工具不可用时执行：
 >
 > ```bash
 > npx skills add ml8s/liki -y
 > ```
 
-通过 `npx` 安装需要本机有 Node.js；Skill 运行时不依赖本地 Node。装完即用，Skill 通过托管的免费 engine/counsel MCP 面工作，不需要配置任何 API key；付费渠道变体使用产品 MCP 端点；不想碰命令行，可以直接用 [liki.hk](https://liki.hk) 网页版排盘。提示更新时执行：
+通过 `npx` 安装需要本机有 Node.js；Skill 运行时不依赖本地 Node。装完即用，Skill 通过托管的免费 Counsel MCP 面工作，不需要配置任何 API key；付费渠道变体使用受保护的产品 MCP 面；不想碰命令行，可以直接用 [liki.hk](https://liki.hk) 网页版排盘。提示更新时执行：
 
 ```bash
 npx skills add ml8s/liki -y

@@ -4,8 +4,6 @@ description: >-
   Traditional view; not professional advice.
 
 mcpServers:
-  - name: engine
-    endpointEnv: LIKI_ENGINE_URL
   - name: counsel
     endpointEnv: LIKI_COUNSEL_URL
 
@@ -20,23 +18,13 @@ agent:
         - list_skills
         - load_skill
         - load_skill_resource
-      engine:
-        - time_now
-        - subject_candidates
-        - city_info
-        - huangli_days
-        - bazi_chart
-        - ziwei_chart
-        - bazi_liupan
-        - ziwei_liupan
-        - bazi_bond
-        - ziwei_bond
-        - bazhai_chart
-        - bazhai_layout
-        - xuankong_chart
-        - xuankong_liunian
-        - liuyao_qigua
       counsel:
+        - time_now
+        - city_info
+        - subject_candidates
+        - natal_chart
+        - natal_liupan
+        - natal_bond
         - bazi_yongshen
         - natal_query
         - natal_liunian_query
@@ -45,5 +33,8 @@ agent:
         - naming_character
         - naming_compose
         - naming_check
+        - liuyao_qigua
         - liuyao_ask
         - qimen_ask
+        - huangli_ask
+        - fengshui_ask

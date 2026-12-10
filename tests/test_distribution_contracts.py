@@ -9,19 +9,29 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
 class DistributionContracts(unittest.TestCase):
-    def test_free_skill_uses_free_surfaces(self):
+    def test_free_skill_uses_the_single_free_surface(self):
         declaration = json.loads((ROOT / "skills/liki/.mcp.json").read_text(encoding="utf-8"))
         servers = declaration["mcpServers"]
-        self.assertEqual(list(servers), ["engine", "counsel"])
-        self.assertEqual(servers["engine"]["url"], "https://mcp.tokflux.com/engine/mcp")
-        self.assertEqual(servers["counsel"]["url"], "https://mcp.tokflux.com/counsel/mcp")
+        self.assertEqual(list(servers), ["counsel"])
+        self.assertEqual(
+            servers["counsel"]["url"],
+            "https://liki.tokflux.com/free/mcp",
+        )
+
+    def test_pro_variant_uses_the_protected_surface(self):
+        catalog = json.loads((ROOT / "distribution/catalog.json").read_text(encoding="utf-8"))
+        servers = catalog["variants"]["pro"]["mcpServers"]
+        self.assertEqual(list(servers), ["counsel"])
+        self.assertEqual(
+            servers["counsel"]["url"],
+            "https://liki.tokflux.com/pro/mcp",
+        )
 
     def test_readmes_direct_users_to_current_endpoint_and_upgrade(self):
         for name in ("README.md", "README.zh.md"):
             text = (ROOT / name).read_text(encoding="utf-8")
-            self.assertIn("https://mcp.tokflux.com/engine/mcp", text)
-            self.assertIn("https://mcp.tokflux.com/counsel/mcp", text)
-            self.assertIn("https://mcp.tokflux.com/mcp", text)
+            self.assertIn("https://liki.tokflux.com/free/mcp", text)
+            self.assertIn("https://liki.tokflux.com/pro/mcp", text)
             self.assertIn("npx skills add ml8s/liki -y", text)
 
     def test_feedback_includes_upgrade_prompt(self):
