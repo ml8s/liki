@@ -5,6 +5,8 @@ import re
 import sys
 from pathlib import Path
 
+import yaml
+
 from _helpers import ROOT, SKILL_ROOT
 
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -92,6 +94,21 @@ def test_root_mcp_uses_explicit_free_surface():
             },
         }
     }
+
+
+def test_skill_does_not_copy_mcp_tool_names():
+    deployment = yaml.safe_load(
+        (ROOT / "distribution/liki-expert/deployment.yaml").read_text(encoding="utf-8")
+    )
+    tools = deployment["agent"]["tools"]["allow"]["counsel"]
+    assert len(tools) == 19
+    offenders = []
+    for path in sorted(SKILL_ROOT.rglob("*.md")):
+        text = path.read_text(encoding="utf-8")
+        for tool in tools:
+            if re.search(rf"\b{re.escape(tool)}\b", text):
+                offenders.append(f"{path.relative_to(SKILL_ROOT)}:{tool}")
+    assert offenders == []
 
 
 def test_root_skill_references_no_expert_pack_ids():

@@ -89,6 +89,108 @@ def test_skillhub_frontmatter_uses_platform_dialects():
         assert "channel:free" not in text
 
 
+def test_free_and_pro_packages_share_methodology_payloads():
+    for channel in ("skillhub", "workbuddy"):
+        packages = {variant: gen.package_manifest(channel, variant) for variant in ("free", "pro")}
+        reference_prefix = "references/" if channel == "skillhub" else "skills/liki/references/"
+        normalized = {}
+        for variant, files in packages.items():
+            normalized[variant] = {
+                name.split(reference_prefix, 1)[1]: payload
+                for name, payload in files.items()
+                if reference_prefix in name
+            }
+        assert set(normalized["free"]) == set(normalized["pro"])
+        assert normalized["free"] == normalized["pro"]
+
+        if channel == "workbuddy":
+            core_prefix = "skills/liki/"
+            core = {}
+            for variant, files in packages.items():
+                core[variant] = {
+                    name.split(core_prefix, 1)[1]: payload
+                    for name, payload in files.items()
+                    if core_prefix in name
+                }
+            assert set(core["free"]) == set(core["pro"])
+            assert sorted(
+                name for name, payload in core["free"].items() if payload != core["pro"][name]
+            ) == ["SKILL.md"]
+
+    free_files = gen.package_manifest("skillhub", "free")
+    pro_files = gen.package_manifest("skillhub", "pro")
+    normalized_free = {
+        name.split("/", 1)[1]: payload for name, payload in free_files.items() if name != "__artifact__"
+    }
+    normalized_pro = {
+        name.split("/", 1)[1]: payload for name, payload in pro_files.items() if name != "__artifact__"
+    }
+    assert set(normalized_free) == set(normalized_pro)
+    differences = sorted(
+        name
+        for name, payload in normalized_free.items()
+        if payload != normalized_pro[name]
+    )
+    assert differences == [".mcp.json", "SKILL.md"]
+
+
+def test_paid_skill_changes_only_identity_and_payment_guidance():
+    payment = (
+        ROOT / "distribution/workbuddy/liki-pro/overlays/payment.md"
+    ).read_text(encoding="utf-8").strip()
+    identity_fields = {
+        "name",
+        "display_name",
+        "display_name_en",
+        "description",
+        "description_zh",
+        "description_en",
+        "slug",
+        "displayName",
+        "summary",
+    }
+    documents = {
+        "skillhub": (
+            "liki-free/SKILL.md",
+            "liki-pro/SKILL.md",
+        ),
+        "workbuddy": (
+            "liki-free/skills/liki/SKILL.md",
+            "liki-pro/skills/liki/SKILL.md",
+        ),
+    }
+    for channel, (free_name, pro_name) in documents.items():
+        free_files = gen.package_manifest(channel, "free")
+        pro_files = gen.package_manifest(channel, "pro")
+        free = free_files[free_name].decode("utf-8")
+        pro = pro_files[pro_name].decode("utf-8")
+        free_frontmatter = yaml.safe_load(free.split("---\n")[1])
+        pro_frontmatter = yaml.safe_load(pro.split("---\n")[1])
+        changed_fields = {
+            key
+            for key in set(free_frontmatter) | set(pro_frontmatter)
+            if free_frontmatter.get(key) != pro_frontmatter.get(key)
+        }
+        assert changed_fields <= identity_fields
+
+        free_body = free.split("---\n", 2)[2]
+        pro_body = pro.split("---\n", 2)[2]
+        free_identity = next(
+            line for line in free_body.splitlines() if line.startswith("你是灵机")
+        )
+        pro_identity = next(
+            line for line in pro_body.splitlines() if line.startswith("你是灵机")
+        )
+        assert "## 付费工具与支付回执" in pro
+        assert "## 付费工具与支付回执" not in free
+        assert "Payment-Needed" in pro
+        assert "Payment-Needed" not in free
+        normalized_pro = pro_body.replace(pro_identity, free_identity, 1).replace(payment, "", 1)
+        assert [line for line in normalized_pro.splitlines() if line.strip()] == [
+            line for line in free_body.splitlines() if line.strip()
+        ]
+
+
 def test_workbuddy_plugin_is_projected_from_market_metadata():
     for variant in ("free", "pro"):
         package = gen.load_package("workbuddy", variant)

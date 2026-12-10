@@ -15,12 +15,12 @@
 
 ## 流程产物与边界
 
-- 六爻公开能力固定为 `liuyao_qigua` 创建 / 归一化 canonical event，`liuyao_ask` 消费同一 event 并返回受控 Reading；MCP 不再单独暴露六爻排盘方法。`question` 由调用方（LLM）持有，不进入 event 或 ask 参数。
+- 六爻流程固定为两步：先创建 / 归一化唯一 canonical event，再消费同一 event 并取得受控 Reading。用户问题由调用方（LLM）持有，不进入占卜事件或断语输入。
 - 同一事追问只复用已返回的 Reading 与 event；不得重新起卦。只有新事件、新时间或新决策才是新问测。
-- App 带入的 `consultation_context` 若含 canonical event，先归一为同一 event；不得重新起卦。
-- 事项与显式用神二选一：普通问事按 `focus.kind=matter` 选 14 类事项；`relationship` 必须带 `perspective=male/female`；同性、非二元或用户明确要求时才传 `focus.kind=yong_shen`。用神表见 `references/divination-liuyao-yongshen.md`。
-- 最终结论由持有 `question` 的 LLM 结合 六爻解读方法 的断语解读；不要把问题文本放进 event 或 ask 参数。
-- 黄历择日返回连续日期的适配事实；事项给定时按建除事项规则输出适配推荐，只输出日期适配事实，不预测现实结果。问事必填，事项取值与参数以 契约 为准。
+- App 带入的会话上下文若含 canonical event，先归一为同一 event；不得重新起卦。
+- 事项与显式用神二选一：普通问事先确认事项类别；关系问题先确认视角；同性、非二元或用户明确要求时才使用显式用神。用神表见 `references/divination-liuyao-yongshen.md`。
+- 最终结论由持有用户问题的 LLM 结合 六爻解读方法 的断语解读；不要把问题文本放进占卜事件或断语输入。
+- 黄历择日返回连续日期的适配事实；事项给定时按建除事项规则输出适配推荐，只输出日期适配事实，不预测现实结果。问事必填，事项取值以运行时契约为准。
 - 奇门专占（失物 / 捕盗 / 走失 / 捕亡）共用以下口径：排盘取默认时家转盘基础盘，不传事项或用神；断语读取 Reading 中的专占断言，只解释工具命中的表内候选；候选并列给出，不合并成单一必然结论；方向与内外由八宫方向表、阴阳遁表投影；中宫无方向 / 内外，用神落中宫时不给对应候选。
 
 ## 硬边界

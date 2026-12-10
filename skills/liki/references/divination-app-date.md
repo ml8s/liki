@@ -6,7 +6,7 @@
 
 | 步骤 | 动作 |
 | --- | --- |
-| 1 | 调用 `huangli_ask` 查询黄历事实（边界见 `references/divination-ENTRY.md`「流程产物与边界」）；事项适配以返回事实为准 |
+| 1 | 查询黄历事实（边界见 `references/divination-ENTRY.md`「流程产物与边界」）；事项适配以返回事实为准 |
 | 2 | 读取 `references/divination-huangli-jiri.md`、`references/divination-huangli-yiji.md` |
 | 3 | 输出推荐日、排除日和边界 |
 
