@@ -7,6 +7,23 @@ mcpServers:
   - name: counsel
     endpointEnv: LIKI_COUNSEL_URL
 
+sharedState:
+  initialState:
+    charts: {}
+    forms:
+      birthTime:
+        status: idle
+  toolProjections:
+    - tool: counsel_natal_chart
+      target: /charts/natal/bazi
+      valuePointer: /output/bazi
+    - tool: counsel_natal_chart
+      target: /charts/natal/ziwei
+      valuePointer: /output/ziwei
+    - tool: counsel_subject_candidates
+      target: /forms/birthTime/candidates
+      valuePointer: /output/candidates
+
 agent:
   name: liki
   mode: chat

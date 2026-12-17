@@ -78,7 +78,7 @@ class ExpertDeploymentTest(unittest.TestCase):
         self.assertLess(path.stat().st_size, 6_144)
         self.assertIn("## 统一硬边界", text)
         self.assertIn("## 内部档案同步", text)
-        self.assertIn("sync_ui", text)
+        self.assertNotIn("sync_ui", text)
         self.assertIn("standard_time", text)
         self.assertNotIn("## 流程", text)
         self.assertNotIn("## 边界条件", text)

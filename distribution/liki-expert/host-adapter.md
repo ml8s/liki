@@ -8,28 +8,15 @@
 2. `true` → 直接使用已确认的 `standard_time`。
 3. `false` → 按 `references/natal-app-calibration.md` 完成考时问询。
 
-### sync_ui 提案
+### AG-UI 考时候选同步
 
-`sync_ui` 是前端确认卡触发器，不直接写入档案。仅当全部满足时自动调用一次：
-
-1. 档案 `is_calibrated=false`。
-2. 当前会话暴露 `sync_ui` 工具。
-3. 考时已有唯一确认的 `standard_time`；或用户明确确认某个候选。
-4. 用户没有拒绝该结论。
-
-payload：
-
-```json
-{
-  "kind": "birth_time_calibration",
-  "standard_time": "<RFC3339 standard_time>",
-  "summary": "<一句话用户可读结论>",
-  "evidence": ["<短证据>", "<短证据>"]
-}
-```
+`subject_candidates` 是唯一的考时候选来源。运行时自动把
+`output.candidates` 投影到 AG-UI state `/forms/birthTime/candidates`；
+前端表单负责候选选择和用户确认。
 
 规则：
 
-- `summary` 一句话；`evidence` 最多 5 条，不含出生数据和内部状态。
-- 证据不足、多候选未定、用户拒绝或工具未暴露时不调用；同一结论不重复触发。
-- 调用成功只是送达确认卡；档案更新以用户前端确认为准。
+1. 不要发明、合并或静默选择候选。
+2. 不要声称前端表单已确认，也不要声称档案已保存或已校准。
+3. 用户在表单确认后，前端通过 birth-case confirmation API 保存；
+   Agent 只能依据用户明确回报或刷新后的档案事实继续。

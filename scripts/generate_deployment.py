@@ -87,6 +87,9 @@ def build_instruction() -> str:
 
 def generate(out: Path) -> Path:
     config = load_config()
+    definition = yaml.safe_load(_read(CONFIG_PATH))
+    if not isinstance(definition, dict) or not isinstance(definition.get("sharedState"), dict):
+        raise SystemExit("expert definition must declare the AG-UI shared-state contract")
     agent_config = validate_agent(config)
     version = git_sha()
     out_dir = out / DEPLOYMENT_NAME
@@ -106,6 +109,7 @@ def generate(out: Path) -> Path:
         "instruction": {"path": f"agents/{AGENT_NAME}/instruction.md"},
         "tools": agent_config["tools"],
         "skills": agent_config["skills"],
+        "sharedState": definition["sharedState"],
     }
     deployment = {
         "metadata": {"name": DEPLOYMENT_NAME, "version": version},
