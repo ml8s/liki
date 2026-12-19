@@ -31,7 +31,7 @@ build-expert-deployment: ## Generate the AgentDeployment artifact for the Liki e
 build-expert-image: build-expert-deployment ## Assemble the Liki expert image from an AgentGo base image
 	@test -n "$(AGENTGO_IMAGE)" || { echo "AGENTGO_IMAGE is required" >&2; exit 1; }
 	@rm -rf assembly/dist && mkdir -p assembly/dist/deployment
-	@cp -r dist/liki-expert assembly/dist/deployment/liki-expert
+	@cp -r dist/liki-expert/. assembly/dist/deployment/
 	@cp -r skills assembly/dist/skills
 	docker build -f assembly/Dockerfile \
 		--build-arg BASE_IMAGE="$(AGENTGO_IMAGE)" \

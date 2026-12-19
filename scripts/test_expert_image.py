@@ -54,7 +54,7 @@ def validate_deployment(image: str, dist: Path) -> None:
         image,
         "validate",
         "-deployment",
-        f"/deployment/{DEPLOYMENT_NAME}/deployment.json",
+        "/deployment/deployment.json",
     )
 
 
@@ -78,8 +78,8 @@ def assert_image_content(image: str, dist: Path, revision: str) -> None:
         )
 
     deployment_paths = (
-        f"deployment/{DEPLOYMENT_NAME}/deployment.json",
-        f"deployment/{DEPLOYMENT_NAME}/agents/{AGENT_NAME}/instruction.md",
+        "deployment/deployment.json",
+        f"deployment/agents/{AGENT_NAME}/instruction.md",
     )
     skill_root = ROOT / "skills" / "liki"
     references = sorted(
@@ -111,7 +111,7 @@ def assert_image_content(image: str, dist: Path, revision: str) -> None:
             member = members.get(relative)
             if member is None:
                 raise SystemExit(f"missing image file: /{relative}")
-            source = dist / relative.removeprefix("deployment/")
+            source = dist / DEPLOYMENT_NAME / relative.removeprefix("deployment/")
             if extracted[relative] != source.read_bytes():
                 raise SystemExit(f"image file differs from source: /{relative}")
 
@@ -186,7 +186,7 @@ def smoke_runtime(image: str, dist: Path, timeout: float) -> None:
             "--env",
             "AGENTGO_ENV=development",
             "--env",
-            f"AGENTGO_DEPLOYMENT_FILE=/deployment/{DEPLOYMENT_NAME}/deployment.json",
+            "AGENTGO_DEPLOYMENT_FILE=/deployment/deployment.json",
             "--env",
             "AGENTGO_AUDIT_DB_PATH=/data/liki-test-audit.db",
             "--env",
