@@ -8,11 +8,11 @@
 2. `true` → 直接使用已确认的 `standard_time`。
 3. `false` → 按 `references/natal-app-calibration.md` 完成考时问询。
 
-### AG-UI 考时候选同步
+### 考时候选
 
-`subject_candidates` 是唯一的考时候选来源。运行时自动把
-`output.candidates` 投影到 AG-UI state `/forms/birthTime/candidates`；
-前端表单负责候选选择和用户确认。
+`subject_candidates` 是唯一的考时候选来源；`output.candidates` 是唯一候选
+事实。宿主产品可以在标准 tool result 事实之上投影候选表单或领域事件。
+Agent 不解析宿主私有状态，也不从历史文本中反推候选。
 
 规则：
 

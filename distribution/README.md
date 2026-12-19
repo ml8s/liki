@@ -22,6 +22,8 @@ workbuddy/
 - 唯一方法论源：[`skills/liki/references/`](../skills/liki/references/)
 - 内部专家装配源：`liki-expert/deployment.yaml`
 - 内部宿主协议：`liki-expert/host-adapter.md`，只在 expert 镜像 instruction 中合并
+- MCP 能力契约由 `liki-mcp` 发布；本地构建可用其 tool catalog 对 allowlist
+  做 fail-closed 校验。本仓库只消费和装配，不定义 tool result 契约。
 - 渠道目录只保存包名、MCP、平台差异元数据和渠道 overlay。
 - 市场展示字段（display_name / description_zh / examples / agent_name）不写进源 `skills/liki/SKILL.md`，由 `distribution/catalog.json` 和 WorkBuddy `skill-meta.json` 注入；WorkBuddy plugin 的公共结构也在 catalog 中。
 - `author` / `license` 不重复配置，构建时直接从源 `SKILL.md` frontmatter 派生。

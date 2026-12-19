@@ -3,6 +3,7 @@ IMAGE_REGISTRY ?= liki-local
 IMAGE_TAG ?= local
 AGENTGO_IMAGE ?=
 EXPERT_IMAGE ?= $(IMAGE_REGISTRY)/liki-expert:$(IMAGE_TAG)
+TOOL_CATALOG ?= $(wildcard ../liki-mcp/tools/mcp-tool-catalog.json)
 NODE_BIN := $(HOME)/.nvm/versions/node/v$(shell cat .nvmrc)/bin
 NPM_FROM_PATH := $(shell command -v npm 2>/dev/null)
 NPM_FALLBACK := $(NODE_BIN)/npm
@@ -24,7 +25,8 @@ test: ## Skill and distribution contract tests
 
 build-expert-deployment: ## Generate the AgentDeployment artifact for the Liki expert
 	@rm -rf dist/liki-expert && mkdir -p dist
-	$(PYTHON) scripts/generate_deployment.py --out dist
+	$(PYTHON) scripts/generate_deployment.py --out dist \
+		$(if $(TOOL_CATALOG),--tool-catalog $(TOOL_CATALOG))
 
 build-expert-image: build-expert-deployment ## Assemble the Liki expert image from an AgentGo base image
 	@test -n "$(AGENTGO_IMAGE)" || { echo "AGENTGO_IMAGE is required" >&2; exit 1; }

@@ -80,17 +80,40 @@ def validate_agent(config: dict[str, Any]) -> dict[str, Any]:
     return agent
 
 
+def validate_tool_catalog(config: dict[str, Any], catalog_path: Path | None) -> None:
+    """Validate allowlists against the capability contract when it is supplied."""
+    if catalog_path is None:
+        return
+    catalog = json.loads(_read(catalog_path))
+    if not isinstance(catalog, dict) or not isinstance(catalog.get("servers"), dict):
+        raise SystemExit(f"tool catalog must contain servers: {catalog_path}")
+    servers = catalog["servers"]
+    allow = config["agent"].get("tools", {}).get("allow", {})
+    for server, tools in allow.items():
+        if server == "skilltoolset":
+            continue
+        if server not in servers:
+            raise SystemExit(f"tool catalog has no server contract: {server}")
+        known = servers[server].get("tools", [])
+        unknown = sorted(set(tools) - set(known))
+        if unknown:
+            raise SystemExit(f"{server} allowlist contains tools absent from catalog: {unknown}")
+
+
 def build_instruction() -> str:
     _metadata, body = _split_skill()
     return body.rstrip() + "\n\n" + _read(HOST_ADAPTER_PATH).strip() + "\n"
 
 
-def generate(out: Path) -> Path:
+def generate(out: Path, tool_catalog: Path | None = None) -> Path:
     config = load_config()
     definition = yaml.safe_load(_read(CONFIG_PATH))
-    if not isinstance(definition, dict) or not isinstance(definition.get("sharedState"), dict):
-        raise SystemExit("expert definition must declare the AG-UI shared-state contract")
+    if not isinstance(definition, dict):
+        raise SystemExit("expert definition must be an object")
+    if "sharedState" in definition:
+        raise SystemExit("expert definition must not declare AG-UI sharedState; shared state is retired")
     agent_config = validate_agent(config)
+    validate_tool_catalog(config, tool_catalog)
     version = git_sha()
     out_dir = out / DEPLOYMENT_NAME
     shutil.rmtree(out_dir, ignore_errors=True)
@@ -109,7 +132,6 @@ def generate(out: Path) -> Path:
         "instruction": {"path": f"agents/{AGENT_NAME}/instruction.md"},
         "tools": agent_config["tools"],
         "skills": agent_config["skills"],
-        "sharedState": definition["sharedState"],
     }
     deployment = {
         "metadata": {"name": DEPLOYMENT_NAME, "version": version},
@@ -124,8 +146,14 @@ def generate(out: Path) -> Path:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Generate the Liki expert deployment")
     parser.add_argument("--out", type=Path, default=Path("dist"))
+    parser.add_argument(
+        "--tool-catalog",
+        type=Path,
+        default=None,
+        help="liki-mcp tool catalog; supply it for fail-closed allowlist validation",
+    )
     args = parser.parse_args()
-    generate(args.out)
+    generate(args.out, args.tool_catalog)
     return 0
 
 
