@@ -185,6 +185,23 @@ def test_channel_packages_do_not_expose_internal_host_protocol():
                 assert "is_calibrated" not in text, (channel, variant, name)
 
 
+def test_workbuddy_plugin_manifests_include_display_description():
+    for variant in ("free", "pro"):
+        files = gen.package_manifest("workbuddy", variant)
+        plugin_name = next(
+            name
+            for name in files
+            if name.endswith("/.codebuddy-plugin/plugin.json")
+        )
+        plugin = json.loads(files[plugin_name])
+        description = plugin.get("displayDescription")
+        assert isinstance(description, dict)
+        assert description.get("zh")
+        assert description.get("en")
+        width = len([char for char in description["zh"] if not char.isspace()])
+        assert 40 <= width <= 50
+
+
 def test_channel_manifests_use_only_canonical_methodology_files():
     canonical = {path.name for path in (SKILL_ROOT / "references").glob("*.md")}
     for channel in ("skillhub", "workbuddy"):

@@ -273,6 +273,7 @@ def plugin_doc(variant: str, package_id: str) -> dict[str, Any]:
                 "en": market["profession_en"],
                 "zh": market["profession_zh"],
             },
+            "displayDescription": display_description,
             "quickPrompts": quick,
             "defaultInitPrompt": quick[0],
         }
