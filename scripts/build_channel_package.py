@@ -284,7 +284,10 @@ def canonical_files(top: str, variant: str) -> dict[str, bytes]:
     files: dict[str, bytes] = {}
     for path in sorted(item for item in SKILL_DIR.rglob("*") if item.is_file()):
         relative = path.relative_to(SKILL_DIR).as_posix()
-        if "__pycache__" in relative.split("/") or relative.endswith((".pyc", ".pyo", ".DS_Store")):
+        if (
+            "__pycache__" in relative.split("/")
+            or relative.endswith((".pyc", ".pyo", ".DS_Store"))
+        ):
             continue
         if relative == ".mcp.json":
             servers = load_variant(variant)["mcpServers"]

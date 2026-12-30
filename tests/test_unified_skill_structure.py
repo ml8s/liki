@@ -17,6 +17,9 @@ CARD_TOKEN = re.compile(r"`((?:references/)?[A-Za-z0-9_/-]+\.md|SKILL\.md)`")
 
 
 def _resolve_card(skill_root: Path, token: str) -> Path | None:
+    if "/" not in token and token != "SKILL.md":
+        candidate = skill_root / "references" / token
+        return candidate if candidate.is_file() else None
     if token.startswith("references/"):
         candidate = skill_root / token
         return candidate if candidate.is_file() else None
@@ -56,6 +59,12 @@ def test_root_entry_is_a_lightweight_router():
     assert "## 语言协议" in lines
 
 
+def test_root_blocks_model_invented_mingli_facts_and_example_reuse():
+    text = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
+    assert "不使用通用命理知识新增断语" in text
+    assert "示例命盘、结论、年份和断语不得迁移到用户输出" in text
+
+
 def test_natal_layers_are_orthogonal():
     root_entry = (SKILL_ROOT / "references" / "natal-ENTRY.md").read_text(encoding="utf-8")
     assert "八字侧" in root_entry and "紫微侧" in root_entry
@@ -63,23 +72,25 @@ def test_natal_layers_are_orthogonal():
     assert "references/natal-ziwei-ENTRY.md" in root_entry
     for side, other in (("bazi", "ziwei"), ("ziwei", "bazi")):
         entry = (SKILL_ROOT / "references" / f"natal-{side}-ENTRY.md").read_text(encoding="utf-8")
-        assert "## 任务路由" in entry, side
+        assert "## 方法论定位" in entry or "## 方法论索引" in entry, side
         assert f"natal-{other}-" not in entry, side
         cards = {
             card.name
             for card in (SKILL_ROOT / "references").glob(f"natal-{side}-*.md")
             if card.name != f"natal-{side}-ENTRY.md"
         }
-        routed = set(re.findall(rf"references/(natal-{side}-[A-Za-z0-9_-]+\.md)", entry))
+        routed = set(
+            re.findall(rf"`(?:references/)?(natal-{side}-[A-Za-z0-9_-]+\.md)`", entry)
+        )
         assert cards == routed, (side, sorted(cards - routed), sorted(routed - cards))
 
 
 def test_naming_does_not_silently_default_missing_hour():
     naming = (SKILL_ROOT / "references" / "naming-app-naming.md").read_text(encoding="utf-8")
-    calibration = (SKILL_ROOT / "references" / "naming-bazi-calibration.md").read_text(encoding="utf-8")
-    assert "默认取午时" not in naming + calibration
-    assert "默认时辰" not in naming + calibration
-    assert "不排八字" in naming
+    assert "默认取午时" not in naming
+    assert "默认时辰" not in naming
+    assert "时辰模糊：先问一次" in naming
+    assert "期望五行分支" in naming
 
 
 def test_root_mcp_uses_explicit_free_surface():
@@ -96,19 +107,42 @@ def test_root_mcp_uses_explicit_free_surface():
     }
 
 
-def test_skill_does_not_copy_mcp_tool_names():
+def test_mcp_tool_calls_are_centralized_in_natal_workflow():
     deployment = yaml.safe_load(
         (ROOT / "distribution/liki-expert/deployment.yaml").read_text(encoding="utf-8")
     )
     tools = deployment["agent"]["tools"]["allow"]["counsel"]
-    assert len(tools) == 19
+    assert len(tools) == 20
+    central_workflow = {
+        SKILL_ROOT / "references" / "natal-ENTRY.md",
+        SKILL_ROOT / "references" / "natal-app-mingshu.md",
+    }
     offenders = []
     for path in sorted(SKILL_ROOT.rglob("*.md")):
         text = path.read_text(encoding="utf-8")
+        if path in central_workflow:
+            continue
         for tool in tools:
             if re.search(rf"\b{re.escape(tool)}\b", text):
                 offenders.append(f"{path.relative_to(SKILL_ROOT)}:{tool}")
     assert offenders == []
+
+
+def test_natal_workflow_names_only_supported_direct_tools():
+    supported = {"natal_report_pack"}
+    deployment = yaml.safe_load(
+        (ROOT / "distribution/liki-expert/deployment.yaml").read_text(encoding="utf-8")
+    )
+    tools = deployment["agent"]["tools"]["allow"]["counsel"]
+    for path in (
+        SKILL_ROOT / "references" / "natal-ENTRY.md",
+        SKILL_ROOT / "references" / "natal-app-mingshu.md",
+    ):
+        text = path.read_text(encoding="utf-8")
+        called = {
+            tool for tool in tools if re.search(rf"\b{re.escape(tool)}\b", text)
+        }
+        assert called <= supported, (path.name, called - supported)
 
 
 def test_root_skill_references_no_expert_pack_ids():
@@ -176,6 +210,69 @@ def test_domain_app_cards_are_reachable_from_entry():
                     queue.append(target)
         orphans = [card.relative_to(SKILL_ROOT) for card in cards if card not in seen]
         assert orphans == [], f"{domain}: orphan app cards: {orphans}"
+
+
+def test_natal_topic_cards_are_consolidated():
+    app_cards = {
+        path.name for path in (SKILL_ROOT / "references").glob("natal-app-*.md")
+    }
+    assert app_cards == {
+        "natal-app-calibration.md",
+        "natal-app-compatibility.md",
+        "natal-app-mingshu.md",
+        "natal-app-topic.md",
+    }
+
+
+def test_report_and_topic_cards_have_professional_quality_contracts():
+    mingshu = (SKILL_ROOT / "references" / "natal-app-mingshu.md").read_text(encoding="utf-8")
+    topic = (SKILL_ROOT / "references" / "natal-app-topic.md").read_text(encoding="utf-8")
+    assert "专业写作规则" in mingshu
+    assert "主线优先" in mingshu
+    assert "章节公式" in mingshu
+    assert "证据与降级" in mingshu
+    assert "总评写法" in mingshu
+    assert "先用当前时间事实能力确认当前年" in mingshu
+    assert "不得用模型记忆日期替代" in mingshu
+    assert "natal_report_pack" in mingshu
+    assert "只消费 `natal_report_pack` 返回的证据" in mingshu
+    assert "5000–7000" in mingshu
+    assert "开卷总评与本期关注" in mingshu
+    assert "事业定位与十年战略" in mingshu
+    assert "财富结构与金钱策略" in mingshu
+    assert "感情婚姻与亲密关系" in mingshu
+    assert "未来十年逐年节奏" in mingshu
+    assert "近期行动清单" in mingshu
+    assert "直接输出完整命书" in mingshu
+    assert "全书模式" not in mingshu
+    assert "快速模式" not in mingshu
+    assert "对应 app 卡" not in mingshu
+    assert "natal_chart" not in mingshu
+    assert "报告包主题 → 命书章节" in mingshu
+    assert "| 命局结构与人生主线 | chart_structure |" in mingshu
+    assert "| 家庭六亲与支持系统 | family, children, origin, social |" in mingshu
+    assert "bazi_yongshen" not in mingshu
+    assert "natal_query" not in mingshu
+    assert "natal_liunian_query" not in mingshu
+    entry = (SKILL_ROOT / "references" / "natal-ENTRY.md").read_text(encoding="utf-8")
+    assert "命书主流程" in entry
+    assert "首次本命咨询默认直接出完整命书" in entry
+    assert "考时不是前置业务入口" in entry
+    assert "（全书模式）" not in entry
+    assert "（快速模式）" not in entry
+    assert "natal_report_pack" in entry
+    assert "natal_chart" not in entry
+    assert "bazi_yongshen" not in entry
+    assert "natal_query" not in entry
+    assert "natal_liunian_query" not in entry
+    assert "主题与证据" in topic
+    assert "证据所有权" in topic
+    assert "主题修正规则" not in topic
+    assert "领域修正规则由 `natal-synthesis.md` 与八字侧内部方法论卡消费" in topic
+    assert "组稿公式" in topic
+    # Narrative examples use placeholders, not copyable calendar years.
+    assert not re.search(r"\b(?:19|20)\d{2}\b", mingshu)
+    assert not re.search(r"\b(?:19|20)\d{2}\b", topic)
 
 
 def test_card_references_are_unambiguous_paths():

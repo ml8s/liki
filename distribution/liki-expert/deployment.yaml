@@ -28,6 +28,7 @@ agent:
         - bazi_yongshen
         - natal_query
         - natal_liunian_query
+        - natal_report_pack
         - naming_surname
         - naming_pick
         - naming_character
