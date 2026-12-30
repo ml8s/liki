@@ -24,24 +24,33 @@ def _patch_git(monkeypatch: pytest.MonkeyPatch) -> None:
     )
 
 
-def test_commit_projects_to_deterministic_semver(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_commit_projects_to_deterministic_date_semver(monkeypatch: pytest.MonkeyPatch) -> None:
     _patch_git(monkeypatch)
     timestamp = int(datetime.fromisoformat(COMMITTED_AT).timestamp())
     version = package_version(commit=COMMIT)
-    assert version == f"0.{timestamp}.{int(COMMIT[:12], 16)}"
+    assert version == "2026.1112.112933"
 
 
-def test_repository_and_package_versions_are_semver() -> None:
-    assert re.fullmatch(r"0\.\d+\.\d+", package_version())
+def test_commit_projects_time_without_leading_zeros(monkeypatch: pytest.MonkeyPatch) -> None:
+    committed_at = "2026-01-05T09:30:30+08:00"
+    monkeypatch.setattr(
+        "version_projection.subprocess.check_output",
+        lambda *_args, **_kwargs: f"{COMMIT}\t{committed_at}",
+    )
+    assert package_version(commit=COMMIT) == "2026.105.93030"
+
+
+def test_repository_and_package_versions_are_date_semver() -> None:
+    assert re.fullmatch(r"2026\.\d+\.\d+", package_version())
     frontmatter = skill_doc(
         "free", "liki", load_market("skillhub", "free"), channel="skillhub"
     ).split("---\n")[1]
-    assert re.search(r"(?m)^version: 0\.\d+\.\d+$", frontmatter)
+    assert re.search(r"(?m)^version: 2026\.\d+\.\d+$", frontmatter)
 
 
-def test_semver_override_is_accepted_but_calver_is_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("LIKI_PACKAGE_VERSION", "0.1.0")
-    assert package_version() == "0.1.0"
+def test_date_semver_override_is_accepted_but_invalid_segments_are_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("LIKI_PACKAGE_VERSION", "2026.1230.235959")
+    assert package_version() == "2026.1230.235959"
     monkeypatch.setenv("LIKI_PACKAGE_VERSION", "2026.11.16.1")
     with pytest.raises(ValueError):
         package_version()

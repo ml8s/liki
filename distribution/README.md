@@ -35,7 +35,8 @@ workbuddy/
 make distribution-package
 ```
 
-包版本由当前 commit 派生为 host 兼容 semver（非 CalVer），可通过 `LIKI_PACKAGE_VERSION` 显式覆盖。产物：
+包版本由当前 commit 时间派生为日期式 SemVer（`YYYY.MD.HHMMSS`），可通过
+`LIKI_PACKAGE_VERSION` 显式覆盖。产物：
 
 ```text
 dist/workbuddy/liki-free.zip

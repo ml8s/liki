@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Project an immutable Git commit into host-compatible semver."""
+"""Project an immutable Git commit into date-style, host-compatible semver."""
 
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ def _load_commit(repo_root: Path, spec: str) -> tuple[str, datetime]:
 
 
 def package_version(repo_root: Path = ROOT, commit: str | None = None) -> str:
-    """Return a stable, host-compatible semver derived from one commit."""
+    """Return a stable date-style semver derived from one commit."""
     override = os.environ.get("LIKI_PACKAGE_VERSION", "").strip()
     if commit is None and override:
         if not SEMVER_RE.fullmatch(override):
@@ -36,7 +36,13 @@ def package_version(repo_root: Path = ROOT, commit: str | None = None) -> str:
         return override
 
     sha, committed_at = _load_commit(repo_root, commit or "HEAD")
-    return f"0.{int(committed_at.timestamp())}.{int(sha[:12], 16)}"
+    date_segment = f"{committed_at.month}{committed_at.day:02d}"
+    # SemVer numeric identifiers cannot have leading zeros. Casting the HHMMSS
+    # text through int turns midnight into 0 and 09:30 into 93000.
+    time_segment = str(
+        int(f"{committed_at.hour:02d}{committed_at.minute:02d}{committed_at.second:02d}")
+    )
+    return f"{committed_at.year}.{date_segment}.{time_segment}"
 
 
 def main() -> int:
