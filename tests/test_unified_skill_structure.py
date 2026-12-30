@@ -65,6 +65,14 @@ def test_root_blocks_model_invented_mingli_facts_and_example_reuse():
     assert "示例命盘、结论、年份和断语不得迁移到用户输出" in text
 
 
+def test_root_uses_report_pack_runtime_contract_and_nonblocking_output_rule():
+    text = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
+    assert "工具返回的唯一用神裁决是全局唯一口径" in text
+    assert "方法论卡只决定表达强度、章节归属和现实建议" in text
+    assert "非阻塞工具成功后进入当前 ENTRY 的最终输出契约" in text
+    assert "因子快照" not in text
+
+
 def test_natal_layers_are_orthogonal():
     root_entry = (SKILL_ROOT / "references" / "natal-ENTRY.md").read_text(encoding="utf-8")
     assert "八字侧" in root_entry and "紫微侧" in root_entry
