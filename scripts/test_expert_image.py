@@ -29,12 +29,22 @@ def git_revision() -> str:
 
 
 def docker(*args: str, capture: bool = True, check: bool = True) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
+    result = subprocess.run(
         ["docker", *args],
         check=check,
         capture_output=capture,
         text=True,
     )
+    if check and result.returncode:
+        detail = "\n".join(
+            part.strip()
+            for part in (result.stdout, result.stderr)
+            if part.strip()
+        )
+        raise RuntimeError(
+            f"docker {' '.join(args)} exited {result.returncode}:\n{detail}"
+        )
+    return result
 
 
 def docker_json(args: list[str]) -> Any:
@@ -44,7 +54,7 @@ def docker_json(args: list[str]) -> Any:
 
 def validate_deployment(image: str, dist: Path) -> None:
     print("1/3 Validating the generated AgentDeployment with AgentGo")
-    dist_root = dist.resolve()
+    dist_root = (dist / DEPLOYMENT_NAME).resolve()
     docker(
         "run",
         "--pull=never",
@@ -168,7 +178,7 @@ def smoke_runtime(image: str, dist: Path, timeout: float) -> None:
     deployment = json.loads(
         (dist / DEPLOYMENT_NAME / "deployment.json").read_text(encoding="utf-8")
     )
-    dist_root = dist.resolve()
+    dist_root = (dist / DEPLOYMENT_NAME).resolve()
     container = f"liki-expert-smoke-{uuid.uuid4().hex}"
     try:
         args = [
