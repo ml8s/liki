@@ -41,11 +41,11 @@ def test_commit_projects_time_without_leading_zeros(monkeypatch: pytest.MonkeyPa
 
 
 def test_repository_and_package_versions_are_date_semver() -> None:
-    assert re.fullmatch(r"2026\.\d+\.\d+", package_version())
+    assert re.fullmatch(r"20\d{2}\.\d+\.\d+", package_version())
     frontmatter = skill_doc(
         "free", "liki", load_market("skillhub", "free"), channel="skillhub"
     ).split("---\n")[1]
-    assert re.search(r"(?m)^version: 2026\.\d+\.\d+$", frontmatter)
+    assert re.search(r"(?m)^version: 20\d{2}\.\d+\.\d+$", frontmatter)
 
 
 def test_date_semver_override_is_accepted_but_invalid_segments_are_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
