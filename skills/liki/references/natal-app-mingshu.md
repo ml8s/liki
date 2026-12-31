@@ -46,6 +46,7 @@
 | `yongshen` | 作为喜忌、调候和策略主线；`partial` 降低置信，`needs_review` 只给观察项，`unresolved` 相关结论写「不可用」 |
 | `natal` | 生成性格、事业、财富、感情、健康、家庭等章节 |
 | `years` | 生成当前阶段和未来十年节奏 |
+| `age_scope` | 使用返回的分析日期与周岁判断适用范围，不得用模型记忆推算年龄 |
 | `evidence_index` | 按主题定位证据；证据为空时如实写「证据不足」 |
 | `degradations` | 在报告头和相关章节写置信边界；不隐藏、不夸大 |
 
@@ -69,6 +70,15 @@
 | 附录：证据索引 | 请求过的全部主题 |
 
 `mental` 可同时服务性格与健康；`relocation` 优先服务事业流动和迁移窗口。若某主题在本章没有断语，写「当前证据不足」，不得用通用命理修辞补卷。
+
+### 未成年人适用范围
+
+当 `age_scope.minor=true` 时，继续使用报告包，但必须按年龄边界裁剪成书：
+
+- 不展开 `marriage`、`career`、`wealth`、`children` 的成人结论和十年财务/婚恋策略。
+- 重点组织 `personality`、`study`、`health`、`family`、`social`、`origin`、`mental`、`adversity`、`relocation`。
+- `degradations.code=AGE_SCOPE_FILTERED` 不写成“证据不足”；在适用范围说明中写“未成年人命书不含该成人域”。
+- 未来十年只写学业成长、身心状态、家庭支持、环境变化与风险边界，不写事业变现、择偶婚期或投资理财。
 
 ### 章节主题 → 规则卡
 

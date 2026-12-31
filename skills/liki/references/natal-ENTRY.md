@@ -14,6 +14,8 @@ Liki 本命域的产品主入口只有一个：**完整命书**。八字侧与�
 | 双人关系 | `references/natal-app-compatibility.md` |
 | 只要求校准出生时间，不要求解读 | `references/natal-app-calibration.md` |
 
+未成年人默认仍出完整命书，但只输出适用域；婚姻、事业、财运、子女等成人域按 `AGE_SCOPE_FILTERED` 明示不展开。
+
 命书主流程卡：`references/natal-app-mingshu.md`。
 
 不要把本命域拆成“全书模式 / 快速模式 / 主题模式”让用户选择。首次本命咨询默认直接出完整命书。
@@ -41,6 +43,7 @@ window.count = 10
 | `yongshen` | 唯一用神和裁决状态 |
 | `natal` | 八字与紫微本命断语 |
 | `years` | 八字与紫微逐年断语 |
+| `age_scope` | 报告包返回的分析日期、周岁与未成年人适用边界 |
 | `evidence_index` | 主题到证据 ID 的索引 |
 | `degradations` | 用神、流年或主题证据不足时的降级状态 |
 
