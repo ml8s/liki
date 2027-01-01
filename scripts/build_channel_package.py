@@ -292,8 +292,14 @@ def canonical_files(top: str, variant: str) -> dict[str, bytes]:
             continue
         if relative == ".mcp.json":
             servers = load_variant(variant)["mcpServers"]
+            source_manifest = json.loads(path.read_text(encoding="utf-8"))
             files[f"{top}/.mcp.json"] = json.dumps(
-                {"mcpServers": servers}, ensure_ascii=False, indent=2
+                {
+                    "mcpServers": servers,
+                    "x-workflows": source_manifest.get("x-workflows", {}),
+                },
+                ensure_ascii=False,
+                indent=2,
             ).encode() + b"\n"
         elif relative == "SKILL.md":
             market = load_market("skillhub", variant)
@@ -326,8 +332,14 @@ def package_manifest(channel: str, variant: str) -> dict[str, bytes]:
             if config.get("type") == "streamableHttp":
                 config = {**config, "type": "http"}
             rendered[name] = {**config, "x-workbuddy": channel_common["mcpMeta"][name]}
+        source_manifest = json.loads((SKILL_DIR / ".mcp.json").read_text(encoding="utf-8"))
         files[f"{top}/.mcp.json"] = json.dumps(
-            {"mcpServers": rendered}, ensure_ascii=False, indent=2
+            {
+                "mcpServers": rendered,
+                "x-workflows": source_manifest.get("x-workflows", {}),
+            },
+            ensure_ascii=False,
+            indent=2,
         ).encode() + b"\n"
         files[f"{top}/agents/{package['top']}.md"] = agent_doc(variant, package["top"]).encode()
         market = load_market("workbuddy", variant)

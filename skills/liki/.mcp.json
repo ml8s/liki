@@ -4,5 +4,61 @@
       "type": "streamableHttp",
       "url": "https://liki.tokflux.com/free/mcp"
     }
+  },
+  "x-workflows": {
+    "version": 1,
+    "workflows": {
+      "natal.mingshu": {
+        "intent": "natal",
+        "requires": {
+          "subject_confirmed": true
+        },
+        "preflight": [
+          {
+            "server": "counsel",
+            "tool": "natal_report_pack",
+            "arguments": {
+              "subject": {
+                "$from": "profile.subject"
+              },
+              "window": {
+                "scope": "liu_nian",
+                "start": {
+                  "date": "{{profile.current_year}}-01-01",
+                  "timezone": {"$from": "profile.location.timezone"}
+                },
+                "count": 10
+              },
+              "life_topics": [
+                "marriage",
+                "family",
+                "children",
+                "career",
+                "wealth",
+                "health",
+                "mental",
+                "study",
+                "personality",
+                "appearance",
+                "origin",
+                "relocation",
+                "social",
+                "property",
+                "adversity",
+                "chart_structure"
+              ]
+            }
+          }
+        ],
+        "resources": [
+          "references/natal-app-mingshu.md",
+          "references/natal-synthesis.md"
+        ],
+        "writer": {
+          "tools": "none",
+          "stream": true
+        }
+      }
+    }
   }
 }

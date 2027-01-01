@@ -105,14 +105,14 @@ def test_root_mcp_uses_explicit_free_surface():
     text = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
     assert all(domain in text for domain in DOMAINS)
     assert not re.search(r"liki-(?:natal|divination|fengshui|naming)", text)
-    assert json.loads((SKILL_ROOT / ".mcp.json").read_text(encoding="utf-8")) == {
-        "mcpServers": {
-            "counsel": {
-                "type": "streamableHttp",
-                "url": "https://liki.tokflux.com/free/mcp",
-            },
-        }
+    manifest = json.loads((SKILL_ROOT / ".mcp.json").read_text(encoding="utf-8"))
+    assert manifest["mcpServers"] == {
+        "counsel": {
+            "type": "streamableHttp",
+            "url": "https://liki.tokflux.com/free/mcp",
+        },
     }
+    assert manifest["x-workflows"]["workflows"]["natal.mingshu"]["writer"]["tools"] == "none"
 
 
 def test_mcp_tool_calls_are_centralized_in_natal_workflow():
@@ -136,21 +136,22 @@ def test_mcp_tool_calls_are_centralized_in_natal_workflow():
     assert offenders == []
 
 
-def test_natal_workflow_names_only_supported_direct_tools():
-    supported = {"natal_report_pack"}
+def test_natal_workflow_method_names_are_bound_only_in_mcp_manifest():
+    manifest = json.loads((SKILL_ROOT / ".mcp.json").read_text(encoding="utf-8"))
+    steps = manifest["x-workflows"]["workflows"]["natal.mingshu"]["preflight"]
+    assert [(step["server"], step["tool"]) for step in steps] == [
+        ("counsel", "natal_report_pack"),
+    ]
     deployment = yaml.safe_load(
         (ROOT / "distribution/liki-expert/deployment.yaml").read_text(encoding="utf-8")
     )
     tools = deployment["agent"]["tools"]["allow"]["counsel"]
-    for path in (
-        SKILL_ROOT / "references" / "natal-ENTRY.md",
-        SKILL_ROOT / "references" / "natal-app-mingshu.md",
-    ):
+    for path in SKILL_ROOT.rglob("*.md"):
         text = path.read_text(encoding="utf-8")
         called = {
             tool for tool in tools if re.search(rf"\b{re.escape(tool)}\b", text)
         }
-        assert called <= supported, (path.name, called - supported)
+        assert called == set(), (path.name, called)
 
 
 def test_root_skill_references_no_expert_pack_ids():
@@ -259,8 +260,15 @@ def test_report_and_topic_cards_have_professional_quality_contracts():
     assert "总评写法" in mingshu
     assert "先用当前时间事实能力确认当前年" in mingshu
     assert "不得用模型记忆日期替代" in mingshu
-    assert "natal_report_pack" in mingshu
-    assert "只消费 `natal_report_pack` 返回的证据" in mingshu
+    manifest = json.loads((SKILL_ROOT / ".mcp.json").read_text(encoding="utf-8"))
+    assert manifest["x-workflows"]["workflows"]["natal.mingshu"]["preflight"] == [
+        {
+            "server": "counsel",
+            "tool": "natal_report_pack",
+            "arguments": manifest["x-workflows"]["workflows"]["natal.mingshu"]["preflight"][0]["arguments"],
+        }
+    ]
+    assert "只消费 `命书报告包` 返回的证据" in mingshu
     assert "5000–7000" in mingshu
     assert "开卷总评与本期关注" in mingshu
     assert "事业定位与十年战略" in mingshu
@@ -285,7 +293,8 @@ def test_report_and_topic_cards_have_professional_quality_contracts():
     assert "考时不是前置业务入口" in entry
     assert "（全书模式）" not in entry
     assert "（快速模式）" not in entry
-    assert "natal_report_pack" in entry
+    manifest = json.loads((SKILL_ROOT / ".mcp.json").read_text(encoding="utf-8"))
+    assert "natal.mingshu" in manifest["x-workflows"]["workflows"]
     assert "natal_chart" not in entry
     assert "bazi_yongshen" not in entry
     assert "natal_query" not in entry
