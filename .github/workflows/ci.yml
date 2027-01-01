@@ -19,6 +19,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: ml8s/liki-mcp
+          ref: 15f09f1a86199e0410a94b53e589592be7ab05ac # main@2027-01-01
+          path: liki-mcp
+          persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version-file: .nvmrc
@@ -42,8 +48,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: ml8s/agentgo
-          ref: 8e12415bfb9b6c67191bb62102cfbad4c1d1c492 # main@2026-12-14
+          ref: da7b8c640de3a898f8aacce022ed6bba34f7fc52 # main@2027-01-01
           path: agentgo
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: ml8s/liki-mcp
+          ref: 15f09f1a86199e0410a94b53e589592be7ab05ac # main@2027-01-01
+          path: liki-mcp
           persist-credentials: false
       - run: make -C agentgo image IMAGE_REGISTRY=liki-local IMAGE_TAG=latest
       - run: make build-expert-image AGENTGO_IMAGE=liki-local/agentgo:latest
