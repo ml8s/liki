@@ -7,6 +7,9 @@ on:
 permissions:
   contents: read
 
+env:
+  TOOL_CATALOG: ${{ github.workspace }}/liki-mcp/tools/mcp-tool-catalog.json
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true

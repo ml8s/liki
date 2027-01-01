@@ -2,6 +2,7 @@
 """Concrete MCP method names are bound only in the Skill-owned .mcp.json."""
 
 import json
+import os
 import pathlib
 import re
 import unittest
@@ -9,7 +10,9 @@ import unittest
 from _helpers import ROOT, SKILL_ROOT
 
 MANIFEST = SKILL_ROOT / ".mcp.json"
-CATALOG = ROOT.parent / "liki-mcp" / "tools" / "mcp-tool-catalog.json"
+CATALOG = pathlib.Path(
+    os.environ.get("TOOL_CATALOG", ROOT.parent / "liki-mcp" / "tools" / "mcp-tool-catalog.json")
+)
 
 
 class MCPMethodIsolation(unittest.TestCase):
