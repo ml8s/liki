@@ -10,9 +10,6 @@
     "workflows": {
       "natal.mingshu": {
         "intent": "natal",
-        "requires": {
-          "subject_confirmed": true
-        },
         "preflight": [
           {
             "server": "counsel",

@@ -21,7 +21,6 @@ class MCPMethodIsolation(unittest.TestCase):
         x_liki = manifest["x-workflows"]
         workflow = x_liki["workflows"]["natal.mingshu"]
         self.assertEqual(workflow["intent"], "natal")
-        self.assertTrue(workflow["requires"]["subject_confirmed"])
         preflight = workflow["preflight"]
         self.assertEqual([(item["server"], item["tool"]) for item in preflight], [
             ("counsel", "natal_report_pack"),
